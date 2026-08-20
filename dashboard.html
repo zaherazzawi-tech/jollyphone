@@ -267,36 +267,35 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .card .tag.warn{color:#b25e09}
 .card .tag+.tag{margin-left:10px}
 
-/* ---------- orders workspace ---------- */
-.o-views{display:flex;gap:8px;margin-bottom:14px}
-.o-pills{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.opill{font-family:var(--display);font-weight:600;font-size:13.5px;color:var(--muted);padding:9px 16px;border-radius:99px;border:1px solid var(--line);transition:all .16s}
-.opill b{font-weight:800;margin-left:4px;color:inherit}
-.opill.on{color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--copper));border-color:transparent}
+/* ---------- orders workspace (board) ---------- */
+.o-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.o-date{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
+.o-reset{font-family:var(--display);font-weight:600;font-size:13px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);color:var(--muted);transition:all .16s}
+.o-reset:hover{border-color:var(--line-copper);color:var(--copper-lite)}
 .o-note{font-size:12.5px;color:var(--dim);margin:10px 2px 0}
 
-.o-stack{display:flex;flex-direction:column;gap:14px}
-.ocard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px 16px 14px;box-shadow:0 1px 2px rgba(20,12,5,.04);animation:cardIn .45s cubic-bezier(.16,.84,.44,1) both}
+.o-num{font-family:var(--display);font-weight:800;color:var(--copper-lite)}
+.ocard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 13px;box-shadow:0 1px 2px rgba(20,12,5,.04);animation:cardIn .45s cubic-bezier(.16,.84,.44,1) both}
+.ocard+.ocard{margin-top:12px}
 .ocard.hot{border-color:rgba(217,45,32,.34);background:linear-gradient(180deg,var(--urgent-soft),var(--panel) 55%)}
 .ocard.flash::after{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
   box-shadow:inset 0 0 0 1px var(--copper),0 0 26px rgba(245,130,43,.25);animation:flashOut 1.6s ease-out forwards}
-.o-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;cursor:pointer}
-.o-who{font-weight:700;font-size:16.5px}
-.o-who.sm{font-weight:600;font-size:14.5px}
-.o-dim{color:var(--dim);font-weight:500}
-.o-hero{font-family:var(--display);font-weight:700;font-size:15px;color:var(--copper-lite);margin-top:2px}
-.o-ticket{margin-top:12px;cursor:pointer}
+.o-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;cursor:pointer}
+.o-who{font-weight:700;font-size:16px}
+.o-time{flex:none;font-size:13px;color:var(--dim)}
+.o-ticket{margin-top:11px;cursor:pointer}
 .o-tags{margin-top:4px}.o-tags:empty{display:none}
-.o-enter{width:100%;margin-top:12px;padding:13px;border-radius:12px;font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em;
+.tag.res{color:var(--copper-lite)}
+.o-enter{width:100%;margin-top:12px;padding:12px;border-radius:12px;font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.02em;
   color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--copper));transition:filter .15s,transform .1s}
 .o-enter:hover{filter:brightness(1.06)}
 .o-enter:active{transform:scale(.99)}
 
-.orow{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 14px}
+.orow{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
 .orow+.orow{margin-top:8px}
 .orow .o-main{flex:1;min-width:0;cursor:pointer}
-.orow .o-line{font-size:13.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.orow .when{flex:none}
+.orow .o-who{font-weight:600;font-size:14px}
+.orow .o-line{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .o-mini{flex:none;font-family:var(--display);font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:99px;
   color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--copper))}
 .o-mini.ghost{color:var(--muted);background:none;border:1px solid var(--line)}
@@ -307,28 +306,14 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .o-noorder[open] summary::before{content:"▾ "}
 .o-noorder .orow{opacity:.75}
 
-.o-board{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
-.o-col{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:12px;min-height:120px}
+.o-board{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
+.o-col{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:13px;min-height:140px}
 .o-colh{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 10px}
 .o-colh b{color:var(--copper-lite);margin-left:5px}
-.o-col .orow{padding:10px 12px}
-.o-col .orow .when{display:none}
-.o-empty{font-size:13px;color:var(--dim);padding:14px 4px;text-align:center}
+.o-sub{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper-lite);margin:2px 2px 8px}
+.o-div{height:1px;background:var(--line);margin:14px 2px}
+.o-empty{font-size:13px;color:var(--dim);padding:16px 4px;text-align:center}
 @media(max-width:900px){.o-board{grid-template-columns:1fr}}
-
-.kds{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.kticket{display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--line-copper);border-radius:var(--r);padding:14px;animation:cardIn .45s both}
-.kticket.hot{border-color:var(--urgent)}
-.kticket.flash::after{content:"";position:absolute;inset:0;pointer-events:none}
-.k-head{display:flex;justify-content:space-between;font-weight:700;font-size:17px;cursor:pointer}
-.k-hero{font-family:var(--display);font-weight:800;font-size:18px;color:var(--copper-lite);margin:4px 0 12px}
-.kticket .ticket{flex:1}
-.kticket .t-name{font-size:16px}
-.kticket .t-qty{font-size:17px;min-width:38px}
-.k-enter{width:100%;margin-top:14px;padding:18px;border-radius:14px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:.06em;
-  color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--copper))}
-.k-enter:active{transform:scale(.99)}
-.kds-empty{text-align:center;padding:70px 20px;font-family:var(--display);font-weight:700;font-size:19px;color:var(--dim)}
 .transcript{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:15px;font-size:13.5px;line-height:1.65;color:var(--muted);white-space:pre-wrap;max-height:320px;overflow-y:auto;overflow-wrap:anywhere}
 audio{width:100%;margin-top:4px}
 .rec-link{display:inline-flex;gap:7px;font-size:14px;color:var(--copper-lite);text-decoration:underline;text-underline-offset:3px}
@@ -584,8 +569,6 @@ const S = {
   reachedEnd:false, loading:false,
   soundOn: store.get('jp_sound') !== 'off',
   reviewsPreview:false,
-  oview: store.get('jp_oview') || 'queue',   // orders layout: queue | board | kds
-  opill: 'new',                              // queue sub-tab: new | entered | archive
   openId:null, channel:null, connected:false, everConnected:false
 };
 function syncTools(){
@@ -961,19 +944,37 @@ function heroOrd(c){
   return when ? `${kind}  ·  ${when}` : `${kind} order`;
 }
 
-/* ---------------- orders workspace ---------------- */
-const AUTO_ARCHIVE_HOURS = 4;   // entered orders tidy themselves away after this
-const OVIEWS=[['queue','Queue'],['board','Board'],['kds','KDS']];
-
-function orderStatus(c){ return c.archived_at ? 'archive' : c.handled_at ? 'entered' : 'new'; }
+/* ---------------- orders workspace (board) ---------------- */
+// Status model (no schema changes):
+//   new      = no handled_at, no archived_at
+//   restored = handled_at set (was archived once), archived_at cleared
+//   archive  = archived_at set
+// Daily reset = device-local cutoff in localStorage. Never writes to Supabase.
+function orderStatus(c){ return c.archived_at ? 'archive' : c.handled_at ? 'restored' : 'new'; }
 function isNoOrder(c){
   if(typeOf(c)!=='order') return false;
   return !orderItemsOf(c) && !f(c,'order_items','items');
 }
+
+const resetKey=()=>'jp_oreset_'+(S.clientId||'');
+function resetCutoff(){
+  const v=store.get(resetKey()); const t=v?new Date(v).getTime():NaN;
+  return isFinite(t)?t:0;
+}
+function doDailyReset(){
+  const ok=confirm("Start a new day?\n\nThis clears every order from this screen, including Archived. Nothing is deleted \u2014 every call stays saved and visible in All calls.\n\nThis only affects this device.");
+  if(!ok) return;
+  store.set(resetKey(), new Date().toISOString());
+  renderOrders();
+  toast('Fresh start \u2014 the board is clear');
+}
+
 function ordersAll(){
+  const cut=resetCutoff();
   const q=S.query.trim().toLowerCase();
   return S.calls.filter(c=>{
     if(typeOf(c)!=='order') return false;
+    if(new Date(c.created_at).getTime()<cut) return false;
     if(q){
       const hay=[callerOf(c),f(c,'callback_number'),orderSearchText(c),f(c,'summary')].filter(Boolean).join(' ').toLowerCase();
       if(!hay.includes(q)) return false;
@@ -982,23 +983,25 @@ function ordersAll(){
   });
 }
 
-const nowISO=()=>new Date().toISOString();
-const markEntered =id=>patch(id,{handled_at:nowISO(),read_at:nowISO()},'Entered in POS ✓');
-const backToNew   =id=>patch(id,{handled_at:null,archived_at:null},'Back to New');
-const archiveOrder=id=>patch(id,{archived_at:nowISO()},'Archived');
-const restoreOrder=id=>patch(id,{archived_at:null},'Restored');
-
-const sweepTried=new Set();
-function sweepAutoArchive(){
-  const cut=Date.now()-AUTO_ARCHIVE_HOURS*3600*1000;
-  for(const c of S.calls){
-    if(typeOf(c)!=='order'||c.archived_at||!c.handled_at) continue;
-    const t=new Date(c.handled_at).getTime();
-    if(!isFinite(t)||t>cut||sweepTried.has(c.id)) continue;
-    sweepTried.add(c.id);                 // once per session — a failed patch won't loop
-    patch(c.id,{archived_at:nowISO()});
+// Ticket numbers: sequential per local day among real orders on this board.
+// Resets with the day and with the daily reset (both change what's counted).
+function orderNumbers(){
+  const m=new Map(), byDay={};
+  const items=ordersAll().filter(c=>!isNoOrder(c))
+    .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  for(const c of items){
+    const d=new Date(c.created_at).toLocaleDateString('en-US',{timeZone:S.tz});
+    byDay[d]=(byDay[d]||0)+1; m.set(c.id,byDay[d]);
   }
+  return m;
 }
+function ticketNo(c){ if(!S.onums) S.onums=orderNumbers(); return S.onums.get(c.id)||null; }
+
+const nowISO=()=>new Date().toISOString();
+// "Entered in POS" archives directly; handled_at doubles as the was-archived marker.
+const enterOrder  =id=>patch(id,{handled_at:nowISO(),archived_at:nowISO(),read_at:nowISO()},'Entered in POS \u2713');
+const restoreOrder=id=>patch(id,{archived_at:null},'Restored \u2014 back on the board');
+const dismissCall =id=>patch(id,{archived_at:nowISO(),read_at:nowISO()},'Dismissed');
 
 function oTicketRows(c){
   const its=orderItemsOf(c);
@@ -1006,124 +1009,104 @@ function oTicketRows(c){
     const mods=itemMods(i);
     const price = i.line_total!=null ? fmtMoney(i.line_total)
                 : i.unit_price!=null ? fmtMoney(Number(i.unit_price)*(Number(i.quantity)||1)) : null;
-    return `<div class="t-row"><span class="t-qty">${esc(String(i.quantity||1))}×</span>
-      <div class="t-main"><div class="t-name">${esc(i.item_name||'—')}</div>
-      ${mods.length?`<div class="t-mods">${esc(mods.join('  ·  '))}</div>`:''}</div>
+    return `<div class="t-row"><span class="t-qty">${esc(String(i.quantity||1))}\u00d7</span>
+      <div class="t-main"><div class="t-name">${esc(i.item_name||'\u2014')}</div>
+      ${mods.length?`<div class="t-mods">${esc(mods.join('  \u00b7  '))}</div>`:''}</div>
       ${price?`<span class="t-price">${esc(price)}</span>`:''}</div>`;
   }).join('');
   const s=f(c,'order_items','items');
   return s?`<div class="t-row"><div class="t-main"><div class="t-name">${esc(String(s))}</div></div></div>`:'';
 }
-function oBadges(c){
+function oBadges(c,restored){
   let b='';
+  if(restored) b+='<span class="tag res">Restored</span>';
   if(isUrgentCall(c)) b+='<span class="tag urg">Urgent</span>';
-  if(f(c,'allergy_warning')) b+='<span class="tag urg">⚠ Allergy</span>';
-  if(unconfirmed(c)) b+='<span class="tag warn">Not confirmed — call first</span>';
+  if(f(c,'allergy_warning')) b+='<span class="tag urg">\u26a0 Allergy</span>';
+  if(unconfirmed(c)) b+='<span class="tag warn">Not confirmed \u2014 call first</span>';
   else if(unmatchedOf(c).length) b+='<span class="tag warn">Item needs attention</span>';
   return b;
 }
-function oNewCard(c){
+function oNewCard(c,restored){
   const total=orderTotal(c);
   const hot=isUrgentCall(c)||!!f(c,'allergy_warning');
+  const n=ticketNo(c);
   return `<div class="ocard${hot?' hot':''}" data-id="${c.id}">
     <div class="o-top" data-open="${c.id}">
-      <div><div class="o-who">${esc(callerOf(c))}</div><div class="o-hero">${esc(heroOrd(c))}</div></div>
-      <span class="when" data-t="${c.created_at}">${esc(whenOf(c.created_at))}</span>
+      <div class="o-who">${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))}</div>
+      <span class="o-time">${esc(timeOf(c.created_at))}</span>
     </div>
     <div class="ticket o-ticket" data-open="${c.id}">${oTicketRows(c)}
       ${total!=null?`<div class="t-total"><span>Total</span><span>${esc(fmtMoney(total))}</span></div>`:''}</div>
-    <div class="o-tags">${oBadges(c)}</div>
-    <button class="o-enter" data-enter="${c.id}">Entered in POS ✓</button>
+    <div class="o-tags">${oBadges(c,restored)}</div>
+    <button class="o-enter" data-enter="${c.id}">Entered in POS \u2713</button>
   </div>`;
 }
-function oRowCard(c,mode){
-  const acts =
-    mode==='entered' ? `<button class="o-mini ghost" data-back="${c.id}">Back</button><button class="o-mini" data-arch="${c.id}">Archive</button>`
-  : mode==='archive' ? `<button class="o-mini ghost" data-restore="${c.id}">Restore</button>`
-  : mode==='noorder' ? `<button class="o-mini ghost" data-arch="${c.id}">Dismiss</button>`
-  :                    `<button class="o-mini" data-enter="${c.id}">Enter ✓</button>`;
-  const line = mode==='noorder' ? (f(c,'summary','details')||'No order placed') : (orderCardLine(c)||'—');
+function oArchRow(c){
+  const n=ticketNo(c);
   return `<div class="orow" data-id="${c.id}">
     <div class="o-main" data-open="${c.id}">
-      <div class="o-who sm">${esc(callerOf(c))} <span class="o-dim">· ${esc(heroOrd(c))}</span></div>
-      <div class="o-line">${esc(line)}</div>
+      <div class="o-who">${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))} <span style="color:var(--dim);font-weight:500">\u00b7 ${esc(timeOf(c.created_at))}</span></div>
+      <div class="o-line">${esc(orderCardLine(c)||'\u2014')}</div>
     </div>
-    <span class="when" data-t="${c.created_at}">${esc(whenOf(c.created_at))}</span>${acts}
+    <button class="o-mini ghost" data-restore="${c.id}">Restore</button>
+  </div>`;
+}
+function oNoOrderRow(c){
+  return `<div class="orow" data-id="${c.id}">
+    <div class="o-main" data-open="${c.id}">
+      <div class="o-who">${esc(callerOf(c))} <span style="color:var(--dim);font-weight:500">\u00b7 ${esc(timeOf(c.created_at))}</span></div>
+      <div class="o-line">${esc(f(c,'summary','details')||'No order placed')}</div>
+    </div>
+    <button class="o-mini ghost" data-dismiss="${c.id}">Dismiss</button>
   </div>`;
 }
 function oNoOrderHTML(items){
   if(!items.length) return '';
   return `<details class="o-noorder"${S.noOpen?' open':''}><summary>No order placed (${items.length})</summary>
-    ${items.map(c=>oRowCard(c,'noorder')).join('')}</details>`;
-}
-
-function oQueue(g){
-  const pill=(id,label,n)=>`<button class="opill${S.opill===id?' on':''}" data-op="${id}">${label}${n?` <b>${n}</b>`:''}</button>`;
-  let list='';
-  if(S.opill==='new'){
-    list = g.new.length
-      ? `<div class="o-stack">${g.new.map(oNewCard).join('')}</div>`
-      : stateHTML('bag','No new orders','New phone orders land here the moment the caller hangs up.');
-    list += oNoOrderHTML(g.noorder);
-  } else if(S.opill==='entered'){
-    list = g.entered.length
-      ? g.entered.map(c=>oRowCard(c,'entered')).join('')+`<div class="o-note">Entered orders archive themselves after ${AUTO_ARCHIVE_HOURS} hours.</div>`
-      : stateHTML('bag','Nothing entered yet','Orders you\'ve typed into the POS wait here, then archive themselves.');
-  } else {
-    list = g.archive.length
-      ? g.archive.map(c=>oRowCard(c,'archive')).join('')
-      : stateHTML('box','Archive is empty','Finished orders get tucked away here.');
-  }
-  return `<div class="o-pills">${pill('new','New',g.new.length)}${pill('entered','Entered',g.entered.length)}${pill('archive','Archive',0)}</div>${list}`;
-}
-function oBoard(g){
-  const col=(title,items,mode,empty)=>`<div class="o-col"><div class="o-colh">${title}${items.length?`<b>${items.length}</b>`:''}</div>
-    ${items.length?items.map(c=>oRowCard(c,mode)).join(''):`<div class="o-empty">${empty}</div>`}</div>`;
-  return `<div class="o-board">
-    ${col('New',g.new,'new','Nothing waiting')}
-    ${col('Entered in POS',g.entered,'entered','Nothing entered')}
-    ${col('Archive',g.archive,'archive','Empty')}
-  </div>`+oNoOrderHTML(g.noorder);
-}
-function oKds(g){
-  if(!g.new.length) return `<div class="kds-empty">All caught up — no open orders</div>`+oNoOrderHTML(g.noorder);
-  return `<div class="kds">${g.new.map(c=>{
-    const hot=isUrgentCall(c)||!!f(c,'allergy_warning');
-    return `<div class="kticket${hot?' hot':''}" data-id="${c.id}">
-      <div class="k-head" data-open="${c.id}"><span>${esc(callerOf(c))}</span><span class="when" data-t="${c.created_at}">${esc(whenOf(c.created_at))}</span></div>
-      <div class="k-hero">${esc(heroOrd(c))}</div>
-      <div class="ticket">${oTicketRows(c)}</div>
-      <div class="o-tags">${oBadges(c)}</div>
-      <button class="k-enter" data-enter="${c.id}">ENTERED ✓</button>
-    </div>`;
-  }).join('')}</div>`+oNoOrderHTML(g.noorder);
+    ${items.map(oNoOrderRow).join('')}</details>`;
 }
 
 function renderOrders(flashId){
-  const groups={new:[],entered:[],archive:[],noorder:[]};
+  S.onums=orderNumbers();
+  const groups={new:[],restored:[],archive:[],noorder:[]};
   for(const c of ordersAll()){
     const st=orderStatus(c);
-    if(st==='new'&&isNoOrder(c)) groups.noorder.push(c);
+    if(st!=='archive'&&isNoOrder(c)) groups.noorder.push(c);
     else groups[st].push(c);
   }
-  const vsel=`<div class="o-views">${OVIEWS.map(([id,l])=>`<button class="mini-t${S.oview===id?' on':''}" data-ov="${id}">${l}</button>`).join('')}</div>`;
-  const body = S.oview==='board' ? oBoard(groups) : S.oview==='kds' ? oKds(groups) : oQueue(groups);
-  mainEl.innerHTML = vsel+body
+  const today=new Date().toLocaleDateString('en-US',{timeZone:S.tz,weekday:'long',month:'short',day:'numeric'});
+  const head=`<div class="o-head"><span class="o-date">${esc(today)}</span>
+    <button class="o-reset" id="oReset">Start new day</button></div>`;
+
+  let newCol='';
+  if(groups.restored.length){
+    newCol+=`<div class="o-sub">Restored</div>`+groups.restored.map(c=>oNewCard(c,true)).join('');
+    if(groups.new.length) newCol+='<div class="o-div"></div>';
+  }
+  newCol+=groups.new.map(c=>oNewCard(c,false)).join('');
+  if(!groups.new.length&&!groups.restored.length) newCol=`<div class="o-empty">Nothing waiting \u2014 new phone orders land here the moment the caller hangs up.</div>`;
+
+  const archCol=groups.archive.length
+    ? groups.archive.map(oArchRow).join('')
+    : `<div class="o-empty">Orders you\u2019ve entered in the POS move here.</div>`;
+
+  const board=`<div class="o-board">
+    <div class="o-col"><div class="o-colh">New${(groups.new.length+groups.restored.length)?`<b>${groups.new.length+groups.restored.length}</b>`:''}</div>${newCol}</div>
+    <div class="o-col"><div class="o-colh">Archived${groups.archive.length?`<b>${groups.archive.length}</b>`:''}</div>${archCol}</div>
+  </div>`;
+
+  mainEl.innerHTML=head+board+oNoOrderHTML(groups.noorder)
     +(!S.reachedEnd?'<button class="loadmore" id="more">Show older</button>':'');
 
-  const more=$('more'); if(more) more.onclick=()=>{ more.textContent='Loading…'; loadCalls(false); };
+  const more=$('more'); if(more) more.onclick=()=>{ more.textContent='Loading\u2026'; loadCalls(false); };
+  $('oReset').onclick=doDailyReset;
   const det=mainEl.querySelector('.o-noorder');
   if(det) det.addEventListener('toggle',()=>{ S.noOpen=det.open; });
-  mainEl.querySelectorAll('[data-ov]').forEach(el=>el.addEventListener('click',()=>{
-    S.oview=el.dataset.ov; store.set('jp_oview',S.oview); renderOrders(); }));
-  mainEl.querySelectorAll('[data-op]').forEach(el=>el.addEventListener('click',()=>{
-    S.opill=el.dataset.op; renderOrders(); }));
   mainEl.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>openDrawer(el.dataset.open)));
-  const wire=(sel,fn)=>mainEl.querySelectorAll(sel).forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); fn(el.dataset.enter||el.dataset.arch||el.dataset.back||el.dataset.restore); }));
-  wire('[data-enter]',markEntered);
-  wire('[data-arch]',archiveOrder);
-  wire('[data-back]',backToNew);
-  wire('[data-restore]',restoreOrder);
+  const wire=(sel,key,fn)=>mainEl.querySelectorAll(sel).forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); fn(el.dataset[key]); }));
+  wire('[data-enter]','enter',enterOrder);
+  wire('[data-restore]','restore',restoreOrder);
+  wire('[data-dismiss]','dismiss',dismissCall);
   if(flashId){ const el=mainEl.querySelector(`[data-id="${flashId}"]`); if(el) el.classList.add('flash'); }
 }
 
@@ -1190,7 +1173,8 @@ function render(flashId){
   for(const c of S.calls){
     if(c.archived_at) continue;
     const t=typeOf(c);
-    if(t==='order' && !c.handled_at && !isNoOrder(c)) counts.order++;   // badge = open orders, not unread
+    if(t==='order' && !c.archived_at && !isNoOrder(c)
+       && new Date(c.created_at).getTime()>=resetCutoff()) counts.order++;   // badge = cards on the New side of the board
     if(c.read_at) continue;
     counts.all++;
     if(t==='reservation') counts.reservation++;
@@ -1230,7 +1214,6 @@ function render(flashId){
 }
 function tickTimes(){
   document.querySelectorAll('.when[data-t]').forEach(el=>{ el.textContent=whenOf(el.dataset.t); });
-  if(S.clientId) sweepAutoArchive();
 }
 
 /* ---------------- drawer ---------------- */
@@ -1366,9 +1349,9 @@ function renderDrawer(c){
       ${telRaw?`<a class="act call" href="tel:${esc(String(telRaw).replace(/[^\d+]/g,''))}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS.all}</svg>
         Call back</a>`:''}
-      <button class="act ${c.handled_at?'green':''}" id="drDone">
+      <button class="act ${(typeOf(c)==='order'?c.archived_at:c.handled_at)?'green':''}" id="drDone">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        ${type==='order' ? (c.handled_at?'Entered ✓':'Entered in POS') : (c.handled_at?'Done':'Mark done')}</button>
+        ${type==='order' ? (c.archived_at?'Restore':'Entered in POS') : (c.handled_at?'Done':'Mark done')}</button>
       <button class="act" id="drCopy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         Copy</button>
@@ -1378,7 +1361,7 @@ function renderDrawer(c){
     </div>`;
 
   $('drClose').onclick=closeDrawer;
-  $('drDone').onclick=()=>{ if(type==='order'){ c.handled_at?backToNew(c.id):markEntered(c.id); } else toggleDone(c.id); };
+  $('drDone').onclick=()=>{ if(type==='order'){ c.archived_at?restoreOrder(c.id):enterOrder(c.id); } else toggleDone(c.id); };
   $('drArch').onclick=()=>toggleArch(c.id);
   $('drCopy').onclick=()=>{
     const txt=[who,tel,type!=='general'?(type==='reservation'?heroRes(c):heroOrd(c)):null,
