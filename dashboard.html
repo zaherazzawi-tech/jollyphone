@@ -1075,6 +1075,66 @@ function renderHome(counts){
   mainEl.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>gotoTab(el.dataset.go)));
 }
 
+/* ---------------- reservations board ---------------- */
+// Same status model as orders, no availability logic (per client request):
+//   new = needs writing into the book · restored = pulled back out · archived = in the book
+function resvAll(){
+  const q=S.query.trim().toLowerCase();
+  return S.calls.filter(c=>{
+    if(typeOf(c)!=='reservation') return false;
+    if(q){
+      const hay=[callerOf(c),f(c,'callback_number'),heroRes(c),f(c,'special_requests'),f(c,'summary')].filter(Boolean).join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+const bookRes  =id=>patch(id,{handled_at:nowISO(),archived_at:nowISO(),read_at:nowISO()},'In the book \u2713');
+const unbookRes=id=>patch(id,{archived_at:null},'Pulled back out');
+
+function rRow(c,mode,restored){
+  const req=f(c,'special_requests');
+  const acts = mode==='book'
+    ? `<button class="o-mini ghost" data-unbook="${c.id}">Restore</button>`
+    : `<button class="o-mini" data-book="${c.id}">In the book \u2713</button>`;
+  return `<div class="orow${isUrgentCall(c)?' hot':''}" data-id="${c.id}">
+    <div class="o-main" data-open="${c.id}">
+      <div class="o-who">${esc(callerOf(c))} <span class="o-when">\u00b7 ${esc(heroRes(c))}</span></div>
+      <div class="o-line">${esc(f(c,'summary','reason')||'\u2014')}</div>
+      ${(restored||req)?`<div class="o-flags">${restored?'<span class="tag res">Restored</span>':''}${req?`<span class="tag warn">\u2728 ${esc(String(req))}</span>`:''}</div>`:''}
+    </div>
+    ${acts}
+  </div>`;
+}
+function renderResv(flashId){
+  const groups={new:[],restored:[],book:[]};
+  for(const c of resvAll()){
+    if(c.archived_at) groups.book.push(c);
+    else if(c.handled_at) groups.restored.push(c);
+    else groups.new.push(c);
+  }
+  const parts=[];
+  if(groups.restored.length) parts.push(`<div class="o-sub">Restored</div>`+groups.restored.map(c=>rRow(c,'new',true)).join(''));
+  if(groups.new.length) parts.push(groups.new.map(c=>rRow(c,'new',false)).join(''));
+  let newCol=parts.join('<div class="o-div"></div>');
+  if(!parts.length) newCol=`<div class="o-empty">No new reservations \u2014 they land here the moment the caller hangs up.</div>`;
+  const bookCol=groups.book.length
+    ? groups.book.map(c=>rRow(c,'book',false)).join('')
+    : `<div class="o-empty">Reservations you\u2019ve written into the book move here.</div>`;
+
+  mainEl.innerHTML=`<div class="o-board">
+    <div class="o-col"><div class="o-colh">New${(groups.new.length+groups.restored.length)?`<b>${groups.new.length+groups.restored.length}</b>`:''}</div>${newCol}</div>
+    <div class="o-col"><div class="o-colh">In the book${groups.book.length?`<b>${groups.book.length}</b>`:''}</div>${bookCol}</div>
+  </div>`+(!S.reachedEnd?'<button class="loadmore" id="more">Show older</button>':'');
+
+  const more=$('more'); if(more) more.onclick=()=>{ more.textContent='Loading\u2026'; loadCalls(false); };
+  mainEl.querySelectorAll('[data-open]').forEach(el=>el.addEventListener('click',()=>openDrawer(el.dataset.open)));
+  const wire=(sel,key,fn)=>mainEl.querySelectorAll(sel).forEach(el=>el.addEventListener('click',e=>{ e.stopPropagation(); fn(el.dataset[key]); }));
+  wire('[data-book]','book',bookRes);
+  wire('[data-unbook]','unbook',unbookRes);
+  if(flashId){ const el=mainEl.querySelector(`[data-id="${flashId}"]`); if(el) el.classList.add('flash'); }
+}
+
 /* ---------------- orders workspace (board) ---------------- */
 // Status model (no schema changes):
 //   new      = no handled_at, no archived_at
@@ -1313,9 +1373,9 @@ function render(flashId){
     const t=typeOf(c);
     if(t==='order' && !c.archived_at && !isNoOrder(c)
        && new Date(c.created_at).getTime()>=resetCutoff()) counts.order++;   // badge = cards on the New side of the board
+    if(t==='reservation' && !c.archived_at) counts.reservation++;   // badge = not yet in the book
     if(c.read_at) continue;
     counts.all++;
-    if(t==='reservation') counts.reservation++;
   }
   counts.reviews = (typeof rvOpenCount==='function') ? rvOpenCount() : 0;
   document.querySelectorAll('[data-n]').forEach(el=>{
@@ -1326,6 +1386,7 @@ function render(flashId){
   if(S.tab==='home'){ renderHome(counts); return; }       // hub owns <main>
   if(S.tab==='reviews') return;   // reviews view owns <main>; badges still updated above
   if(S.tab==='order'){ renderOrders(flashId); return; }   // orders workspace owns <main>
+  if(S.tab==='reservation'){ renderResv(flashId); return; }   // reservations board owns <main>
 
   const rows=visible();
   if(!rows.length){
@@ -1488,9 +1549,11 @@ function renderDrawer(c){
       ${telRaw?`<a class="act call" href="tel:${esc(String(telRaw).replace(/[^\d+]/g,''))}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS.all}</svg>
         Call back</a>`:''}
-      <button class="act ${(typeOf(c)==='order'?c.archived_at:c.handled_at)?'green':''}" id="drDone">
+      <button class="act ${((typeOf(c)==='order'||typeOf(c)==='reservation')?c.archived_at:c.handled_at)?'green':''}" id="drDone">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-        ${type==='order' ? (c.archived_at?'Restore':'Entered in POS') : (c.handled_at?'Done':'Mark done')}</button>
+        ${type==='order' ? (c.archived_at?'Restore':'Entered in POS')
+          : type==='reservation' ? (c.archived_at?'Restore':'In the book \u2713')
+          : (c.handled_at?'Done':'Mark done')}</button>
       <button class="act" id="drCopy">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
         Copy</button>
@@ -1500,7 +1563,11 @@ function renderDrawer(c){
     </div>`;
 
   $('drClose').onclick=closeDrawer;
-  $('drDone').onclick=()=>{ if(type==='order'){ c.archived_at?restoreOrder(c.id):enterOrder(c.id); } else toggleDone(c.id); };
+  $('drDone').onclick=()=>{
+    if(type==='order'){ c.archived_at?restoreOrder(c.id):enterOrder(c.id); }
+    else if(type==='reservation'){ c.archived_at?unbookRes(c.id):bookRes(c.id); }
+    else toggleDone(c.id);
+  };
   $('drArch').onclick=()=>toggleArch(c.id);
   $('drCopy').onclick=()=>{
     const txt=[who,tel,type!=='general'?(type==='reservation'?heroRes(c):heroOrd(c)):null,
