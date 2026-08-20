@@ -272,46 +272,38 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .o-date{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
 .o-reset{font-family:var(--display);font-weight:600;font-size:13px;padding:9px 16px;border-radius:99px;border:1px solid var(--line);color:var(--muted);transition:all .16s}
 .o-reset:hover{border-color:var(--line-copper);color:var(--copper-lite)}
-.o-note{font-size:12.5px;color:var(--dim);margin:10px 2px 0}
 
 .o-num{font-family:var(--display);font-weight:800;color:var(--copper-lite)}
-.ocard{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:15px 15px 13px;box-shadow:0 1px 2px rgba(20,12,5,.04);animation:cardIn .45s cubic-bezier(.16,.84,.44,1) both}
-.ocard+.ocard{margin-top:12px}
-.ocard.hot{border-color:rgba(217,45,32,.34);background:linear-gradient(180deg,var(--urgent-soft),var(--panel) 55%)}
-.ocard.flash::after{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
+.orow{position:relative;display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
+.orow+.orow{margin-top:7px}
+.orow.flash::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
   box-shadow:inset 0 0 0 1px var(--copper),0 0 26px rgba(245,130,43,.25);animation:flashOut 1.6s ease-out forwards}
-.o-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;cursor:pointer}
-.o-who{font-weight:700;font-size:16px}
-.o-time{flex:none;font-size:13px;color:var(--dim)}
-.o-ticket{margin-top:11px;cursor:pointer}
-.o-tags{margin-top:4px}.o-tags:empty{display:none}
-.tag.res{color:var(--copper-lite)}
-.o-enter{width:100%;margin-top:12px;padding:12px;border-radius:12px;font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.02em;
-  color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--copper));transition:filter .15s,transform .1s}
-.o-enter:hover{filter:brightness(1.06)}
-.o-enter:active{transform:scale(.99)}
-
-.orow{display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:11px 13px}
-.orow+.orow{margin-top:8px}
+.orow.hot{border-color:rgba(217,45,32,.34);background:linear-gradient(90deg,var(--urgent-soft),var(--panel) 55%)}
 .orow .o-main{flex:1;min-width:0;cursor:pointer}
-.orow .o-who{font-weight:600;font-size:14px}
-.orow .o-line{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.o-mini{flex:none;font-family:var(--display);font-weight:600;font-size:12.5px;padding:8px 13px;border-radius:99px;
+.orow .o-who{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .o-when{color:var(--dim);font-weight:500}
+.orow .o-line{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.o-flags{margin-top:3px;display:flex;gap:10px;flex-wrap:wrap}
+.o-flags .tag{font-size:11px;font-weight:700}
+.o-flags .tag.urg{color:#c8231a}
+.o-flags .tag.warn{color:#b25e09}
+.o-flags .tag.res{color:var(--copper-lite)}
+.o-mini{flex:none;font-family:var(--display);font-weight:600;font-size:12px;padding:7px 12px;border-radius:99px;
   color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--copper))}
 .o-mini.ghost{color:var(--muted);background:none;border:1px solid var(--line)}
 .o-mini.ghost:hover{border-color:var(--line-copper);color:var(--copper-lite)}
 .o-noorder{margin-top:20px}
 .o-noorder summary{cursor:pointer;font-family:var(--display);font-weight:600;font-size:13px;color:var(--dim);padding:8px 2px;list-style:none;user-select:none}
-.o-noorder summary::before{content:"▸ "}
-.o-noorder[open] summary::before{content:"▾ "}
+.o-noorder summary::before{content:"\25b8 "}
+.o-noorder[open] summary::before{content:"\25be "}
 .o-noorder .orow{opacity:.75}
 
-.o-board{display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start}
-.o-col{background:var(--panel-2);border:1px solid var(--line);border-radius:var(--r);padding:13px;min-height:140px}
-.o-colh{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 10px}
+.o-board{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.o-col{background:var(--panel-2);border:1.5px solid var(--line);border-radius:var(--r);padding:12px;min-height:160px}
+.o-colh{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .o-colh b{color:var(--copper-lite);margin-left:5px}
 .o-sub{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper-lite);margin:2px 2px 8px}
-.o-div{height:1px;background:var(--line);margin:14px 2px}
+.o-div{height:1px;background:var(--line);margin:13px 2px}
 .o-empty{font-size:13px;color:var(--dim);padding:16px 4px;text-align:center}
 @media(max-width:900px){.o-board{grid-template-columns:1fr}}
 .transcript{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:15px;font-size:13.5px;line-height:1.65;color:var(--muted);white-space:pre-wrap;max-height:320px;overflow-y:auto;overflow-wrap:anywhere}
@@ -1017,36 +1009,51 @@ function oTicketRows(c){
   const s=f(c,'order_items','items');
   return s?`<div class="t-row"><div class="t-main"><div class="t-name">${esc(String(s))}</div></div></div>`:'';
 }
-function oBadges(c,restored){
+function oFlags(c,restored){
   let b='';
   if(restored) b+='<span class="tag res">Restored</span>';
   if(isUrgentCall(c)) b+='<span class="tag urg">Urgent</span>';
   if(f(c,'allergy_warning')) b+='<span class="tag urg">\u26a0 Allergy</span>';
   if(unconfirmed(c)) b+='<span class="tag warn">Not confirmed \u2014 call first</span>';
-  else if(unmatchedOf(c).length) b+='<span class="tag warn">Item needs attention</span>';
-  return b;
+  else if(unmatchedOf(c).length) b+='<span class="tag warn">Needs attention</span>';
+  return b?`<div class="o-flags">${b}</div>`:'';
 }
-function oNewCard(c,restored){
-  const total=orderTotal(c);
-  const hot=isUrgentCall(c)||!!f(c,'allergy_warning');
+// "2\u00d7 Gyro Plate (large, white sauce) \u00b7 1\u00d7 Fries" \u2014 mods inline, CSS ellipsizes
+function orderLineFull(c){
+  const its=orderItemsOf(c);
+  if(!its){ const s=f(c,'order_items','items','summary'); return s?String(s):'\u2014'; }
+  return its.map(i=>{
+    const mods=itemMods(i);
+    return `${i.quantity||1}\u00d7 ${i.item_name||'\u2014'}${mods.length?` (${mods.join(', ')})`:''}`;
+  }).join('  \u00b7  ');
+}
+// clock time today, short date otherwise (per-day ticket #s repeat across days)
+function oWhen(c){
+  const d=new Date(c.created_at);
+  const today=new Date().toLocaleDateString('en-US',{timeZone:S.tz});
+  if(d.toLocaleDateString('en-US',{timeZone:S.tz})===today) return timeOf(c.created_at);
+  return d.toLocaleDateString('en-US',{timeZone:S.tz,month:'short',day:'numeric'})+' '+timeOf(c.created_at);
+}
+function oHead(c){
   const n=ticketNo(c);
-  return `<div class="ocard${hot?' hot':''}" data-id="${c.id}">
-    <div class="o-top" data-open="${c.id}">
-      <div class="o-who">${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))}</div>
-      <span class="o-time">${esc(timeOf(c.created_at))}</span>
+  return `${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))} <span class="o-when">\u00b7 ${esc(oWhen(c))}</span>`;
+}
+function oNewRow(c,restored){
+  const hot=isUrgentCall(c)||!!f(c,'allergy_warning');
+  return `<div class="orow${hot?' hot':''}" data-id="${c.id}">
+    <div class="o-main" data-open="${c.id}">
+      <div class="o-who">${oHead(c)}</div>
+      <div class="o-line">${esc(orderLineFull(c))}</div>
+      ${oFlags(c,restored)}
     </div>
-    <div class="ticket o-ticket" data-open="${c.id}">${oTicketRows(c)}
-      ${total!=null?`<div class="t-total"><span>Total</span><span>${esc(fmtMoney(total))}</span></div>`:''}</div>
-    <div class="o-tags">${oBadges(c,restored)}</div>
-    <button class="o-enter" data-enter="${c.id}">Entered in POS \u2713</button>
+    <button class="o-mini" data-enter="${c.id}">Enter \u2713</button>
   </div>`;
 }
 function oArchRow(c){
-  const n=ticketNo(c);
   return `<div class="orow" data-id="${c.id}">
     <div class="o-main" data-open="${c.id}">
-      <div class="o-who">${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))} <span style="color:var(--dim);font-weight:500">\u00b7 ${esc(timeOf(c.created_at))}</span></div>
-      <div class="o-line">${esc(orderCardLine(c)||'\u2014')}</div>
+      <div class="o-who">${oHead(c)}</div>
+      <div class="o-line">${esc(orderLineFull(c))}</div>
     </div>
     <button class="o-mini ghost" data-restore="${c.id}">Restore</button>
   </div>`;
@@ -1080,10 +1087,10 @@ function renderOrders(flashId){
 
   let newCol='';
   if(groups.restored.length){
-    newCol+=`<div class="o-sub">Restored</div>`+groups.restored.map(c=>oNewCard(c,true)).join('');
+    newCol+=`<div class="o-sub">Restored</div>`+groups.restored.map(c=>oNewRow(c,true)).join('');
     if(groups.new.length) newCol+='<div class="o-div"></div>';
   }
-  newCol+=groups.new.map(c=>oNewCard(c,false)).join('');
+  newCol+=groups.new.map(c=>oNewRow(c,false)).join('');
   if(!groups.new.length&&!groups.restored.length) newCol=`<div class="o-empty">Nothing waiting \u2014 new phone orders land here the moment the caller hangs up.</div>`;
 
   const archCol=groups.archive.length
