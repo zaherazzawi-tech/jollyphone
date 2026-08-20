@@ -267,7 +267,48 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .card .tag.warn{color:#b25e09}
 .card .tag+.tag{margin-left:10px}
 
-/* ---------- home hub ---------- */
+/* ---------- order modal ---------- */
+#omScrim{position:fixed;inset:0;background:rgba(20,12,5,.45);opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
+#omScrim.show{opacity:1;pointer-events:auto}
+#omodal{position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.97);opacity:0;pointer-events:none;
+  width:min(520px,calc(100vw - 28px));max-height:min(86vh,720px);display:flex;flex-direction:column;
+  background:var(--panel);border:2px solid #241b11;border-radius:20px;box-shadow:0 24px 70px rgba(20,12,5,.3);
+  transition:opacity .2s,transform .2s;z-index:61}
+#omodal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
+.om-head{display:flex;align-items:center;gap:10px;padding:16px 18px 12px;border-bottom:1.5px solid #241b11}
+.om-title{flex:1;min-width:0}
+.om-who{font-family:var(--display);font-weight:800;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.om-who .o-num{font-size:19px}
+.om-sub{font-size:13px;color:var(--dim);margin-top:2px}
+.om-sub a{color:var(--copper-lite);font-weight:600;text-decoration:none}
+.om-x{flex:none;width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.om-x:hover{background:var(--panel-2);color:var(--text)}
+.om-body{flex:1;overflow-y:auto;padding:14px 18px}
+.om-band{border:1.5px solid;border-radius:12px;padding:10px 13px;font-size:13.5px;line-height:1.45;font-weight:600}
+.om-band+.om-band{margin-top:8px}
+.om-band.red{border-color:#c8231a;background:var(--urgent-soft);color:#a51d12}
+.om-band.amber{border-color:#b25e09;background:rgba(178,94,9,.07);color:#8a4a06}
+.om-body .ticket{border:1.5px solid #241b11;margin-top:12px}
+.om-body .ticket:first-child{margin-top:0}
+.om-note{margin-top:10px;border:1.5px solid var(--line);border-radius:12px;padding:10px 13px;font-size:13.5px;color:var(--muted)}
+.om-call{margin-top:12px;border:1.5px solid var(--line);border-radius:12px;overflow:hidden}
+.om-call summary{cursor:pointer;padding:11px 13px;font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);list-style:none;user-select:none}
+.om-call summary::before{content:"\25b8 "}
+.om-call[open] summary::before{content:"\25be "}
+.om-call .inner{padding:0 13px 12px;font-size:13.5px;line-height:1.6;color:var(--muted);white-space:pre-wrap}
+.om-foot{display:flex;gap:9px;padding:13px 18px;border-top:1.5px solid #241b11;background:var(--panel-2);border-radius:0 0 18px 18px}
+.om-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:12px 8px;border-radius:12px;
+  font-family:var(--display);font-weight:700;font-size:13.5px;border:1.5px solid var(--line);color:var(--muted);transition:all .15s}
+.om-btn:hover{border-color:var(--line-copper);color:var(--copper-lite)}
+.om-btn.primary{color:#fff;border-color:transparent;background:linear-gradient(135deg,var(--grad-a),var(--copper))}
+.om-btn.primary:hover{filter:brightness(1.06);color:#fff}
+.om-btn.green{color:#3d7a44;border-color:#3d7a44;background:rgba(61,122,68,.07)}
+@media(max-width:520px){.om-foot{flex-wrap:wrap}.om-btn{flex-basis:45%}}
+
+/* ---------- back + home hub ---------- */
+.backhome{display:flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:9px;color:var(--muted);margin-right:2px;transition:all .15s}
+.backhome:hover{color:var(--copper-lite);background:var(--panel-2)}
+.backhome svg{width:19px;height:19px}
 .h-head{margin:4px 2px 18px}
 .h-hi{font-family:var(--display);font-weight:800;font-size:24px}
 .h-sub{color:var(--dim);font-size:13.5px;margin-top:3px}
@@ -279,6 +320,9 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .h-n{font-family:var(--display);font-weight:800;font-size:34px;line-height:1}
 .h-l{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:7px}
 .h-s{font-size:12.5px;color:var(--dim);margin-top:2px}
+.h-prev{width:100%;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.h-row{font-size:12.5px;color:var(--muted);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h-row+.h-row{margin-top:4px}
 .h-go{position:absolute;top:16px;right:16px;font-family:var(--display);font-weight:600;font-size:12px;color:var(--copper-lite);opacity:0;transition:opacity .16s}
 .htile:hover .h-go{opacity:1}
 @media(hover:none){.h-go{opacity:1}}
@@ -290,11 +334,11 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .o-reset:hover{border-color:var(--line-copper);color:var(--copper-lite)}
 
 .o-num{font-family:var(--display);font-weight:800;color:var(--copper-lite)}
-.orow{position:relative;display:flex;align-items:center;gap:11px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:9px 12px}
-.orow+.orow{margin-top:7px}
+.orow{position:relative;display:flex;align-items:center;gap:11px;background:var(--panel);border:1.5px solid #241b11;border-radius:12px;padding:9px 12px}
+.orow+.orow{margin-top:9px}
 .orow.flash::after{content:"";position:absolute;inset:0;border-radius:12px;pointer-events:none;
   box-shadow:inset 0 0 0 1px var(--copper),0 0 26px rgba(245,130,43,.25);animation:flashOut 1.6s ease-out forwards}
-.orow.hot{border-color:rgba(217,45,32,.34);background:linear-gradient(90deg,var(--urgent-soft),var(--panel) 55%)}
+.orow.hot{border-color:#c8231a;background:linear-gradient(90deg,var(--urgent-soft),var(--panel) 55%)}
 .orow .o-main{flex:1;min-width:0;cursor:pointer}
 .orow .o-who{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .orow .o-when{color:var(--dim);font-weight:500}
@@ -319,6 +363,8 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .o-colh{font-family:var(--display);font-weight:700;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin:2px 2px 10px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .o-colh b{color:var(--copper-lite);margin-left:5px}
 .o-sub{font-family:var(--display);font-weight:700;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--copper-lite);margin:2px 2px 8px}
+.o-sub.warn{color:#b25e09}
+.o-sub.ok{color:#3d7a44}
 .o-div{height:1px;background:var(--line);margin:13px 2px}
 .o-empty{font-size:13px;color:var(--dim);padding:16px 4px;text-align:center}
 @media(max-width:900px){.o-board{grid-template-columns:1fr}}
@@ -505,6 +551,9 @@ audio{width:100%;margin-top:4px}
         <button id="burger" aria-label="Menu">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
+        <button class="backhome" id="backHome" aria-label="Back to overview" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
         <span class="sec-title" id="secTitle">All calls</span>
         <div class="bar-tools">
           <div class="search">
@@ -535,6 +584,8 @@ audio{width:100%;margin-top:4px}
 <div id="sideScrim"></div>
 <div id="scrim"></div>
 <aside id="drawer" role="dialog" aria-modal="true" aria-label="Call detail" tabindex="-1"></aside>
+<div id="omScrim"></div>
+<div id="omodal" role="dialog" aria-modal="true" aria-label="Order" tabindex="-1"></div>
 <div id="pwScrim">
   <div class="pw-card" role="dialog" aria-modal="true" aria-label="Change password">
     <h3>Change password</h3>
@@ -816,6 +867,8 @@ function buildNav(){
   S.tab='home';
   $('secTitle').textContent=SEC_TITLES[S.tab];
   document.querySelector('.bar-tools').style.display='none';
+  $('backHome').style.display='none';
+  $('backHome').onclick=()=>gotoTab('home');
   syncTools();
   const nav=$('nav');
   nav.innerHTML=S.navItems.map(t=>{
@@ -834,6 +887,7 @@ function buildNav(){
 }
 function gotoTab(id){
   S.tab=id;
+  $('backHome').style.display = id==='home' ? 'none' : '';
   $('nav').querySelectorAll('.item').forEach(x=>x.classList.toggle('active',x.dataset.t===id));
   $('secTitle').textContent=SEC_TITLES[id]||'All calls';
   document.querySelector('.bar-tools').style.display=(id==='reviews'||id==='home')?'none':'';
@@ -958,11 +1012,38 @@ function heroOrd(c){
 }
 
 /* ---------------- home hub ---------------- */
+function hPrevRows(id){
+  const rows=[];
+  if(id==='order'){
+    for(const c of ordersAll()){
+      if(c.archived_at||isNoOrder(c)) continue;
+      const n=ticketNo(c);
+      rows.push(`${n?'#'+n+' \u00b7 ':''}${callerOf(c)} \u2014 ${orderLineFull(c)}`);
+      if(rows.length===3) break;
+    }
+  } else if(id==='reservation'){
+    for(const c of S.calls){
+      if(typeOf(c)!=='reservation'||c.archived_at||c.handled_at) continue;
+      rows.push(`${callerOf(c)} \u2014 ${heroRes(c)}`);
+      if(rows.length===3) break;
+    }
+  } else if(id==='all'){
+    for(const c of S.calls){
+      if(c.archived_at) continue;
+      const what=f(c,'reason','summary','matter_summary')||orderCardLine(c)||'';
+      rows.push(`${callerOf(c)}${what?' \u2014 '+what:''}`);
+      if(rows.length===3) break;
+    }
+  }
+  if(!rows.length) return '';
+  return `<div class="h-prev">${rows.map(r=>`<div class="h-row">${esc(r)}</div>`).join('')}</div>`;
+}
 function renderHome(counts){
   const feats=(S.client&&S.client.features)||{};
   const tile=(id,label,n,busy,idle)=>`<button class="htile" data-go="${id}">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[id]}</svg>
     <span class="h-n">${n}</span><span class="h-l">${label}</span><span class="h-s">${n?busy:idle}</span>
+    ${hPrevRows(id)}
     <span class="h-go">Open \u2192</span>
   </button>`;
   let tiles='';
@@ -1016,23 +1097,10 @@ function ordersAll(){
   });
 }
 
-// Ticket numbers: sequential per local day among real orders on this board.
-// Resets with the day and with the daily reset (both change what's counted).
-function orderNumbers(){
-  const m=new Map(), byDay={};
-  const items=ordersAll().filter(c=>!isNoOrder(c))
-    .sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-  for(const c of items){
-    const d=new Date(c.created_at).toLocaleDateString('en-US',{timeZone:S.tz});
-    byDay[d]=(byDay[d]||0)+1; m.set(c.id,byDay[d]);
-  }
-  return m;
-}
-function ticketNo(c){
-  if(Number.isFinite(c.ticket_no)) return c.ticket_no;          // stamped by the DB at insert \u2014 stable everywhere
-  if(!S.onums) S.onums=orderNumbers();                          // legacy rows from before the trigger
-  return S.onums.get(c.id)||null;
-}
+// Ticket numbers come ONLY from the DB (calls.ticket_no, stamped at insert by
+// the trigger in ticket_numbers.sql). Rows from before the trigger show no
+// number. No client-side numbering: that is what produced duplicate #1s.
+function ticketNo(c){ return Number.isFinite(c.ticket_no) ? c.ticket_no : null; }
 
 const nowISO=()=>new Date().toISOString();
 // "Entered in POS" archives directly; handled_at doubles as the was-archived marker.
@@ -1054,12 +1122,12 @@ function oTicketRows(c){
   const s=f(c,'order_items','items');
   return s?`<div class="t-row"><div class="t-main"><div class="t-name">${esc(String(s))}</div></div></div>`:'';
 }
-function oFlags(c,restored){
+function oFlags(c,restored,hideUnconf){
   let b='';
   if(restored) b+='<span class="tag res">Restored</span>';
   if(isUrgentCall(c)) b+='<span class="tag urg">Urgent</span>';
   if(f(c,'allergy_warning')) b+='<span class="tag urg">\u26a0 Allergy</span>';
-  if(unconfirmed(c)) b+='<span class="tag warn">Not confirmed \u2014 call first</span>';
+  if(unconfirmed(c)){ if(!hideUnconf) b+='<span class="tag warn">Not confirmed \u2014 call first</span>'; }
   else if(unmatchedOf(c).length) b+='<span class="tag warn">Needs attention</span>';
   return b?`<div class="o-flags">${b}</div>`:'';
 }
@@ -1083,13 +1151,13 @@ function oHead(c){
   const n=ticketNo(c);
   return `${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))} <span class="o-when">\u00b7 ${esc(oWhen(c))}</span>`;
 }
-function oNewRow(c,restored){
+function oNewRow(c,restored,hideUnconf){
   const hot=isUrgentCall(c)||!!f(c,'allergy_warning');
   return `<div class="orow${hot?' hot':''}" data-id="${c.id}">
     <div class="o-main" data-open="${c.id}">
       <div class="o-who">${oHead(c)}</div>
       <div class="o-line">${esc(orderLineFull(c))}</div>
-      ${oFlags(c,restored)}
+      ${oFlags(c,restored,hideUnconf)}
     </div>
     <button class="o-mini" data-enter="${c.id}">Enter \u2713</button>
   </div>`;
@@ -1119,7 +1187,6 @@ function oNoOrderHTML(items){
 }
 
 function renderOrders(flashId){
-  S.onums=orderNumbers();
   const groups={new:[],restored:[],archive:[],noorder:[]};
   for(const c of ordersAll()){
     const st=orderStatus(c);
@@ -1130,13 +1197,15 @@ function renderOrders(flashId){
   const head=`<div class="o-head"><span class="o-date">${esc(today)}</span>
     <button class="o-reset" id="oReset">Start new day</button></div>`;
 
-  let newCol='';
-  if(groups.restored.length){
-    newCol+=`<div class="o-sub">Restored</div>`+groups.restored.map(c=>oNewRow(c,true)).join('');
-    if(groups.new.length) newCol+='<div class="o-div"></div>';
-  }
-  newCol+=groups.new.map(c=>oNewRow(c,false)).join('');
-  if(!groups.new.length&&!groups.restored.length) newCol=`<div class="o-empty">Nothing waiting \u2014 new phone orders land here the moment the caller hangs up.</div>`;
+  // New column, split: unconfirmed first (staff must call), then restored, then confirmed
+  const unconf=groups.new.filter(c=>unconfirmed(c));
+  const conf  =groups.new.filter(c=>!unconfirmed(c));
+  const parts=[];
+  if(unconf.length)          parts.push(`<div class="o-sub warn">Unconfirmed \u2014 call first</div>`+unconf.map(c=>oNewRow(c,false,true)).join(''));
+  if(groups.restored.length) parts.push(`<div class="o-sub">Restored</div>`+groups.restored.map(c=>oNewRow(c,true)).join(''));
+  if(conf.length)            parts.push(((unconf.length||groups.restored.length)?`<div class="o-sub ok">Confirmed</div>`:'')+conf.map(c=>oNewRow(c,false)).join(''));
+  let newCol=parts.join('<div class="o-div"></div>');
+  if(!parts.length) newCol=`<div class="o-empty">Nothing waiting \u2014 new phone orders land here the moment the caller hangs up.</div>`;
 
   const archCol=groups.archive.length
     ? groups.archive.map(oArchRow).join('')
@@ -1427,11 +1496,94 @@ function renderDrawer(c){
 }
 function openDrawer(id){
   const c=S.byId.get(id); if(!c) return;
+  if(typeOf(c)==='order' && !isNoOrder(c)){ openOrderModal(id); return; }   // orders get the centered modal
   S.openId=id; renderDrawer(c);
   drawer.classList.add('show'); scrim.classList.add('show');
   document.body.style.overflow='hidden'; drawer.focus();
   if(!c.read_at) markRead(id);
 }
+
+/* ---------------- order modal (centered, Next/Done queue) ---------------- */
+const OM={queue:[],idx:0,open:false};
+function omEls(){ return {m:$('omodal'),s:$('omScrim')}; }
+function boardNewIds(){
+  const groups={new:[],restored:[]};
+  for(const c of ordersAll()){
+    if(c.archived_at||isNoOrder(c)) continue;
+    (c.handled_at?groups.restored:groups.new).push(c);
+  }
+  const unconf=groups.new.filter(c=>unconfirmed(c));
+  const conf  =groups.new.filter(c=>!unconfirmed(c));
+  return [...unconf,...groups.restored,...conf].map(c=>c.id);   // same order as the board
+}
+function openOrderModal(id){
+  const q=boardNewIds();
+  OM.queue = q.includes(id) ? q : [id];   // archived rows open solo — button reads Done
+  OM.idx = Math.max(0,OM.queue.indexOf(id));
+  OM.open=true;
+  renderOModal();
+  const {m,s}=omEls();
+  m.classList.add('show'); s.classList.add('show');
+  document.body.style.overflow='hidden'; m.focus();
+}
+function closeOModal(){
+  OM.open=false;
+  const {m,s}=omEls();
+  m.classList.remove('show'); s.classList.remove('show');
+  document.body.style.overflow='';
+}
+function renderOModal(){
+  const id=OM.queue[OM.idx];
+  const c=S.byId.get(id); if(!c){ closeOModal(); return; }
+  if(!c.read_at) markRead(id);
+  const n=ticketNo(c);
+  const telRaw=f(c,'callback_number'), tel=fmtPhone(telRaw);
+  const last=OM.idx>=OM.queue.length-1;
+  const entered=!!c.archived_at;
+
+  let bands='';
+  const allergy=f(c,'allergy_warning');
+  if(allergy) bands+=`<div class="om-band red">\u26a0 Allergy \u2014 ${esc(allergy)}</div>`;
+  if(unconfirmed(c)) bands+=`<div class="om-band amber">Not confirmed \u2014 call before preparing.</div>`;
+  const un=unmatchedOf(c);
+  if(un.length) bands+=`<div class="om-band amber">Couldn\u2019t match: ${esc(un.join(' \u00b7 '))} \u2014 call the customer.</div>`;
+
+  const total=orderTotal(c);
+  const ticket=`<div class="ticket">${oTicketRows(c)}
+    ${total!=null?`<div class="t-total"><span>Total</span><span>${esc(fmtMoney(total))}</span></div>`:''}</div>`;
+
+  const notes=f(c,'order_notes');
+  const summary=f(c,'summary','details');
+  const fromCall=(summary||c.transcript)
+    ? `<details class="om-call"><summary>From the call</summary><div class="inner">${esc([summary,c.transcript].filter(Boolean).join('\n\n'))}</div></details>`
+    : '';
+
+  const {m}=omEls();
+  m.innerHTML=`
+    <div class="om-head">
+      <div class="om-title">
+        <div class="om-who">${n?`<span class="o-num">#${n}</span> \u00b7 `:''}${esc(callerOf(c))}</div>
+        <div class="om-sub">${esc(timeOf(c.created_at))}${tel?` \u00b7 <a href="tel:${esc(String(telRaw))}">${esc(tel)}</a>`:''}</div>
+      </div>
+      <button class="om-x" id="omX" aria-label="Close"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="om-body">
+      ${bands}
+      ${ticket}
+      ${notes?`<div class="om-note">${esc(notes)}</div>`:''}
+      ${fromCall}
+    </div>
+    <div class="om-foot">
+      ${telRaw?`<a class="om-btn" href="tel:${esc(String(telRaw))}">Call back</a>`:''}
+      <button class="om-btn ${entered?'green':''}" id="omEnter">${entered?'Entered \u2713':'Entered in POS \u2713'}</button>
+      <button class="om-btn primary" id="omNext">${last?'Done \u2713':'Next \u2192'}</button>
+    </div>`;
+  $('omX').onclick=closeOModal;
+  $('omEnter').onclick=()=>{ enterOrder(id); renderOModal(); };
+  $('omNext').onclick=()=>{ if(last) closeOModal(); else { OM.idx++; renderOModal(); } };
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&OM.open) closeOModal(); });
+$('omScrim').addEventListener('click',closeOModal);
 function closeDrawer(){
   S.openId=null;
   drawer.classList.remove('show'); scrim.classList.remove('show');
