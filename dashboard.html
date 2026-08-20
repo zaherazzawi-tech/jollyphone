@@ -249,6 +249,23 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .kv dt{color:var(--muted);font-size:13px;padding-top:1px}
 .kv dd{overflow-wrap:anywhere}
 .prose{font-size:15px;line-height:1.65;color:var(--text);white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* order ticket */
+.band{display:flex;gap:8px;align-items:flex-start;border-radius:12px;padding:11px 14px;font-size:14px;line-height:1.5;margin-bottom:10px}
+.band b{font-weight:700}
+.band.red{background:var(--urgent-soft);border:1px solid rgba(217,45,32,.3);color:#a51d12}
+.band.amber{background:rgba(178,94,9,.08);border:1px solid rgba(178,94,9,.3);color:#8a4a06}
+.ticket{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.t-row{display:flex;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.t-row:first-child{border-top:0}
+.t-qty{flex:none;min-width:32px;font-family:var(--display);font-weight:700;font-size:15px;color:var(--copper-lite)}
+.t-main{flex:1;min-width:0}
+.t-name{font-weight:600;font-size:15px}
+.t-mods{margin-top:3px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.t-price{flex:none;font-variant-numeric:tabular-nums;font-weight:600;color:var(--soft)}
+.t-total{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--line);background:var(--panel-2);font-family:var(--display);font-weight:700;font-size:15px}
+.card .tag.warn{color:#b25e09}
+.card .tag+.tag{margin-left:10px}
 .transcript{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:15px;font-size:13.5px;line-height:1.65;color:var(--muted);white-space:pre-wrap;max-height:320px;overflow-y:auto;overflow-wrap:anywhere}
 audio{width:100%;margin-top:4px}
 .rec-link{display:inline-flex;gap:7px;font-size:14px;color:var(--copper-lite);text-decoration:underline;text-underline-offset:3px}
@@ -517,10 +534,71 @@ function f(call, ...keys){
   return null;
 }
 function typeOf(c){
-  const t = (c.call_type || (c.raw&&c.raw.call_type) || '').toString().toLowerCase().trim();
+  const t = (c.call_type || (c.raw&&c.raw.call_type) || c.agent_type || '').toString().toLowerCase().trim();
   if(t.includes('reserv')) return 'reservation';
   if(t.includes('order')) return 'order';
+  if(Array.isArray(c.raw&&c.raw.order_items)) return 'order';   // order_summary schema has no call_type
   return 'general';
+}
+
+/* ---------------- order helpers ---------------- */
+const callerOf = c => f(c,'caller_name','customer_name','name') || 'Unknown caller';
+function isUrgentCall(c){
+  return !!c.is_urgent || String(f(c,'urgency')||'').toLowerCase()==='urgent';
+}
+function orderItemsOf(c){
+  const v=f(c,'order_items','items');
+  return Array.isArray(v)&&v.length ? v : null;   // string-form orders (restaurant_intake) fall through to prose
+}
+function itemMods(i){
+  const m=[];
+  if(i.size&&String(i.size).trim()) m.push(String(i.size).trim());
+  if(Array.isArray(i.modifiers)) i.modifiers.forEach(x=>{ if(String(x).trim()) m.push(String(x).trim()); });
+  if(i.notes&&String(i.notes).trim()) m.push(String(i.notes).trim());
+  return m;
+}
+function fmtMoney(n){ const v=Number(n); return isFinite(v)?'$'+v.toFixed(2):null; }
+function orderTotal(c){
+  const t=f(c,'order_total'); if(t!=null&&isFinite(Number(t))) return Number(t);
+  const its=orderItemsOf(c); if(!its) return null;
+  let sum=0, any=false;
+  for(const i of its){
+    const lt = i.line_total!=null ? Number(i.line_total)
+             : i.unit_price!=null ? Number(i.unit_price)*(Number(i.quantity)||1) : NaN;
+    if(isFinite(lt)){ sum+=lt; any=true; }
+  }
+  return any?sum:null;
+}
+function unmatchedOf(c){
+  const u=f(c,'unmatched_requests');
+  return Array.isArray(u) ? u.filter(x=>String(x).trim()) : [];
+}
+function unconfirmed(c){
+  const v = 'order_confirmed' in c ? c.order_confirmed : (c.raw||{}).order_confirmed;
+  return v===false || String(v).toLowerCase()==='false';
+}
+function orderCardLine(c){
+  const its=orderItemsOf(c);
+  if(!its){ const s=f(c,'order_items','items','details','summary'); return s?String(s):''; }
+  return its.map(i=>`${i.quantity||1}× ${i.item_name||'—'}`).join('  ·  ');
+}
+function orderSearchText(c){
+  const its=orderItemsOf(c); if(!its) return '';
+  return its.map(i=>[i.item_name,...itemMods(i)].join(' ')).join(' ');
+}
+function orderTicketText(c){
+  const its=orderItemsOf(c);
+  const lines=[];
+  if(its) its.forEach(i=>{
+    const mods=itemMods(i);
+    lines.push(`${i.quantity||1}x ${i.item_name||'—'}${mods.length?' — '+mods.join(', '):''}`);
+  });
+  const total=orderTotal(c); if(total!=null) lines.push(`Total ${fmtMoney(total)}`);
+  const al=f(c,'allergy_warning'); if(al) lines.push(`ALLERGY: ${al}`);
+  const un=unmatchedOf(c); if(un.length) lines.push(`Needs attention: ${un.join('; ')}`);
+  if(unconfirmed(c)) lines.push('NOT CONFIRMED — call before preparing');
+  const notes=f(c,'order_notes'); if(notes) lines.push(`Notes: ${notes}`);
+  return lines.join('\n');
 }
 function fmtPhone(v){
   if(!v) return null;
@@ -578,12 +656,12 @@ function chime(urgent){
 }
 function desktopNotify(call){
   if(!('Notification' in window)||Notification.permission!=='granted'||!document.hidden) return;
-  const who=f(call,'caller_name')||'Unknown caller';
+  const who=callerOf(call);
   const type=typeOf(call);
-  const what = type==='reservation' ? heroRes(call) : type==='order' ? heroOrd(call) : (f(call,'reason','summary')||'New call');
+  const what = type==='reservation' ? heroRes(call) : type==='order' ? (orderCardLine(call)||heroOrd(call)) : (f(call,'reason','summary')||'New call');
   try{
     const n=new Notification(
-      call.is_urgent?`URGENT — ${who}`:(type==='reservation'?`New reservation — ${who}`:type==='order'?`New order — ${who}`:`New call — ${who}`),
+      isUrgentCall(call)?`URGENT — ${who}`:(type==='reservation'?`New reservation — ${who}`:type==='order'?`New order — ${who}`:`New call — ${who}`),
       { body:String(what).slice(0,140), tag:call.id });
     n.onclick=()=>{ window.focus(); openDrawer(call.id); n.close(); };
   }catch{}
@@ -750,7 +828,7 @@ function resub(){ try{ if(S.channel) sb.removeChannel(S.channel);}catch{} subscr
 function incoming(row){
   if(S.byId.has(row.id)) return;
   S.byId.set(row.id,row); S.calls.unshift(row);
-  render(row.id); chime(row.is_urgent); desktopNotify(row);
+  render(row.id); chime(isUrgentCall(row)); desktopNotify(row);
 }
 function setConn(kind,text){ $('connDot').className='dot '+kind; $('connText').textContent=text; }
 setInterval(()=>{ if(S.clientId&&!S.connected) refresh(); },60000);
@@ -783,8 +861,8 @@ function visible(){
     if(S.tab!=='all' && typeOf(c)!==S.tab) return false;
     if(S.unreadOnly && c.read_at) return false;
     if(q){
-      const hay=[f(c,'caller_name'),f(c,'callback_number'),f(c,'reason'),f(c,'summary'),f(c,'details'),
-        f(c,'order_items','items'),f(c,'reservation_datetime','reservation_time')].filter(Boolean).join(' ').toLowerCase();
+      const hay=[callerOf(c),f(c,'callback_number'),f(c,'reason'),f(c,'summary'),f(c,'details'),
+        orderSearchText(c),f(c,'reservation_datetime','reservation_time')].filter(Boolean).join(' ').toLowerCase();
       if(!hay.includes(q)) return false;
     }
     return true;
@@ -801,8 +879,11 @@ function heroRes(c){
   return bits.join('  ·  ')||'Reservation';
 }
 function heroOrd(c){
-  const t=f(c,'pickup_time','pickup');
-  return t?`Pickup ${t}`:'Pickup order';
+  const kind = String(f(c,'order_type')||'').toLowerCase()==='delivery' ? 'Delivery' : 'Pickup';
+  const t=f(c,'requested_time','pickup_time','pickup');
+  const mins=f(c,'pickup_time_minutes');
+  const when = t ? String(t) : (mins!=null&&isFinite(Number(mins)) ? `~${mins} min` : null);
+  return when ? `${kind}  ·  ${when}` : `${kind} order`;
 }
 
 /* ---------------- render ---------------- */
@@ -822,10 +903,11 @@ function stateHTML(icon,title,body,btn){
 
 function cardHTML(c){
   const type=typeOf(c);
-  const who=f(c,'caller_name')||'Unknown caller';
+  const who=callerOf(c);
+  const urgent=isUrgentCall(c);
   const cls=['card'];
   if(!c.read_at) cls.push('unread');
-  if(c.is_urgent) cls.push('urgent');
+  if(urgent) cls.push('urgent');
   if(c.handled_at) cls.push('done');
 
   let hero='', line='';
@@ -834,14 +916,19 @@ function cardHTML(c){
     line=f(c,'special_requests','details','summary','reason')||'';
   } else if(type==='order'){
     hero=heroOrd(c);
-    line=f(c,'order_items','items','details','summary')||'';
+    line=orderCardLine(c);
   } else {
     line=f(c,'reason','summary','matter_summary','details')||'No summary captured';
   }
 
   let tag='';
-  if(c.is_urgent) tag='<span class="tag urg">Urgent — needs you now</span>';
-  else if(!c.read_at) tag='<span class="tag new">New</span>';
+  if(urgent) tag+='<span class="tag urg">Urgent — needs you now</span>';
+  if(type==='order'){
+    if(f(c,'allergy_warning')) tag+='<span class="tag urg">⚠ Allergy</span>';
+    if(unconfirmed(c)) tag+='<span class="tag warn">Not confirmed — call first</span>';
+    else if(unmatchedOf(c).length) tag+='<span class="tag warn">Item needs attention</span>';
+  }
+  if(!tag && !c.read_at) tag='<span class="tag new">New</span>';
 
   return `<div class="${cls.join(' ')}" data-id="${c.id}">
     <span class="rail"></span>
@@ -904,7 +991,9 @@ const SHOWN=new Set(['caller_name','callback_number','reason','details','summary
   'matter_type','matter_summary','detained','alien_number','hearing_or_deadline_date','existing_client',
   'qualifying_answers','open_questions_for_attorney','final_note','email',
   'party_size','party','reservation_datetime','reservation_time','reservation_date','date_time',
-  'order_items','items','pickup_time','pickup','special_requests']);
+  'order_items','items','pickup_time','pickup','special_requests',
+  'customer_name','order_type','requested_time','pickup_time_minutes','order_total',
+  'allergy_warning','order_notes','order_confirmed','unmatched_requests']);
 
 function row(label,val){
   if(val===null||val===undefined||String(val).trim()==='') return '';
@@ -918,7 +1007,7 @@ function bigFact(label,val){
 
 function renderDrawer(c){
   const type=typeOf(c);
-  const who=f(c,'caller_name')||'Unknown caller';
+  const who=callerOf(c);
   const telRaw=f(c,'callback_number'), tel=fmtPhone(telRaw);
   const summary=f(c,'summary','matter_summary','details');
 
@@ -929,10 +1018,50 @@ function renderDrawer(c){
         +bigFact('Callback',tel)
         +bigFact('Requests',f(c,'special_requests'));
   } else if(type==='order'){
-    bigs=bigFact('Pickup',f(c,'pickup_time','pickup'))
-        +bigFact('Callback',tel);
+    const mins=f(c,'pickup_time_minutes');
+    const ready=f(c,'requested_time','pickup_time','pickup')||(mins!=null&&isFinite(Number(mins))?`~${mins} min`:null);
+    const otype=String(f(c,'order_type')||'').toLowerCase();
+    const total=orderTotal(c);
+    bigs=bigFact('Ready',ready)
+        +bigFact('Type',otype?otype.charAt(0).toUpperCase()+otype.slice(1):null)
+        +bigFact('Callback',tel)
+        +bigFact('Total',total!=null?fmtMoney(total):null);
   }
-  const items=type==='order'?f(c,'order_items','items'):null;
+
+  // ---- the order, furnished ----
+  let orderHTML='';
+  if(type==='order'){
+    let bands='';
+    const allergy=f(c,'allergy_warning');
+    if(allergy) bands+=`<div class="band red"><b>⚠ Allergy —</b> ${esc(allergy)}</div>`;
+    if(unconfirmed(c)) bands+=`<div class="band amber"><b>Not confirmed —</b> the caller never confirmed the read-back. Call before preparing.</div>`;
+    const un=unmatchedOf(c);
+    if(un.length) bands+=`<div class="band amber"><b>Couldn't match to the menu —</b> ${esc(un.join('  ·  '))}. Call the customer.</div>`;
+
+    const its=orderItemsOf(c);
+    let body='';
+    if(its){
+      const rows=its.map(i=>{
+        const mods=itemMods(i);
+        const price = i.line_total!=null ? fmtMoney(i.line_total)
+                    : i.unit_price!=null ? fmtMoney(Number(i.unit_price)*(Number(i.quantity)||1)) : null;
+        return `<div class="t-row">
+          <span class="t-qty">${esc(String(i.quantity||1))}×</span>
+          <div class="t-main"><div class="t-name">${esc(i.item_name||'—')}</div>
+          ${mods.length?`<div class="t-mods">${esc(mods.join('  ·  '))}</div>`:''}</div>
+          ${price?`<span class="t-price">${esc(price)}</span>`:''}
+        </div>`;
+      }).join('');
+      const total=orderTotal(c);
+      body=`<div class="ticket">${rows}${total!=null?`<div class="t-total"><span>Total</span><span>${esc(fmtMoney(total))}</span></div>`:''}</div>`;
+    } else {
+      const s=f(c,'order_items','items');
+      if(s) body=`<p class="prose">${esc(typeof s==='object'?JSON.stringify(s,null,2):s)}</p>`;
+    }
+    const notes=f(c,'order_notes');
+    if(bands||body) orderHTML=`<div class="sect"><h4>The order</h4>${bands}${body}</div>`;
+    if(notes) orderHTML+=`<div class="sect"><h4>For staff</h4><p class="prose">${esc(notes)}</p></div>`;
+  }
 
   let facts='';
   facts+=row('Callback',tel);
@@ -969,11 +1098,11 @@ function renderDrawer(c){
         </button>
       </div>
       ${type!=='general'?`<div class="dr-hero">${esc(type==='reservation'?heroRes(c):heroOrd(c))}</div>`:''}
-      <div class="dr-meta">${esc(typeLabel)} · ${esc(dayLabel(c.created_at))} at ${esc(timeOf(c.created_at))}${c.is_urgent?' · <b style="color:#c8231a">Urgent</b>':''}</div>
+      <div class="dr-meta">${esc(typeLabel)} · ${esc(dayLabel(c.created_at))} at ${esc(timeOf(c.created_at))}${isUrgentCall(c)?' · <b style="color:#c8231a">Urgent</b>':''}</div>
     </div>
     <div class="dr-body">
       ${bigs?`<div class="sect"><div class="big-facts">${bigs}</div></div>`:''}
-      ${items?`<div class="sect"><h4>The order</h4><p class="prose">${esc(typeof items==='object'?JSON.stringify(items,null,2):items)}</p></div>`:''}
+      ${orderHTML}
       ${summary?`<div class="sect"><h4>${type==='general'?'What they wanted':'From the call'}</h4><p class="prose">${esc(summary)}</p></div>`:''}
       ${facts?`<div class="sect"><h4>Details</h4><dl class="kv">${facts}</dl></div>`:''}
       ${legal?`<div class="sect"><h4>Case information</h4><dl class="kv">${legal}</dl></div>`:''}
@@ -1005,7 +1134,8 @@ function renderDrawer(c){
   $('drDone').onclick=()=>toggleDone(c.id);
   $('drArch').onclick=()=>toggleArch(c.id);
   $('drCopy').onclick=()=>{
-    const txt=[who,tel,type!=='general'?(type==='reservation'?heroRes(c):heroOrd(c)):null,items,summary,
+    const txt=[who,tel,type!=='general'?(type==='reservation'?heroRes(c):heroOrd(c)):null,
+      type==='order'?orderTicketText(c):null,summary,
       c.transcript?'\n--- Transcript ---\n'+c.transcript:null].filter(Boolean).join('\n');
     navigator.clipboard?.writeText(txt).then(()=>toast('Copied'),()=>toast('Couldn\'t copy'));
   };
