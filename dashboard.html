@@ -267,6 +267,22 @@ main{flex:1;max-width:820px;margin:0 auto;padding:16px 22px 60px;width:100%}
 .card .tag.warn{color:#b25e09}
 .card .tag+.tag{margin-left:10px}
 
+/* ---------- home hub ---------- */
+.h-head{margin:4px 2px 18px}
+.h-hi{font-family:var(--display);font-weight:800;font-size:24px}
+.h-sub{color:var(--dim);font-size:13.5px;margin-top:3px}
+.home-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:14px}
+.htile{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;
+  background:var(--panel);border:1.5px solid var(--line);border-radius:var(--r);padding:18px;cursor:pointer;transition:all .16s}
+.htile:hover{border-color:var(--line-copper);transform:translateY(-2px);box-shadow:0 8px 22px rgba(20,12,5,.07)}
+.htile svg{width:22px;height:22px;stroke-width:1.8;color:var(--copper-lite);margin-bottom:12px}
+.h-n{font-family:var(--display);font-weight:800;font-size:34px;line-height:1}
+.h-l{font-family:var(--display);font-weight:700;font-size:12.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:7px}
+.h-s{font-size:12.5px;color:var(--dim);margin-top:2px}
+.h-go{position:absolute;top:16px;right:16px;font-family:var(--display);font-weight:600;font-size:12px;color:var(--copper-lite);opacity:0;transition:opacity .16s}
+.htile:hover .h-go{opacity:1}
+@media(hover:none){.h-go{opacity:1}}
+
 /* ---------- orders workspace (board) ---------- */
 .o-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
 .o-date{font-family:var(--display);font-weight:700;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim)}
@@ -782,22 +798,24 @@ async function start(session){
 
 /* ---------------- sidebar nav ---------------- */
 const NAV_ICONS={
+  home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.3V21h14V9.3"/><path d="M9 21v-6h6v6"/>',
   all:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
   order:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
   reservation:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
   reviews:'<path d="M12 2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.5-5.9-3.3-5.9 3.3 1.3-6.5L2.5 8.9l6.6-.8z"/>'
 };
-const SEC_TITLES={all:'All calls',order:'Orders',reservation:'Reservations',reviews:'Reviews'};
+const SEC_TITLES={home:'Overview',all:'All calls',order:'Orders',reservation:'Reservations',reviews:'Reviews'};
 
 function buildNav(){
   const feats=(S.client&&S.client.features)||{};
-  S.navItems=[];
+  S.navItems=[{id:'home',label:'Home'}];
   if(feats.orders)       S.navItems.push({id:'order',label:'Orders'});
-  S.navItems.push({id:'all',label:'All calls'});
   if(feats.reservations) S.navItems.push({id:'reservation',label:'Reservations'});
+  S.navItems.push({id:'all',label:'All calls'});
   if(feats.reviews){ S.reviewsPreview = feats.reviews !== true; S.navItems.push({id:'reviews',label:'Reviews'}); }
-  S.tab = feats.orders ? 'order' : 'all';
-  $('secTitle').textContent=SEC_TITLES[S.tab]||'All calls';
+  S.tab='home';
+  $('secTitle').textContent=SEC_TITLES[S.tab];
+  document.querySelector('.bar-tools').style.display='none';
   syncTools();
   const nav=$('nav');
   nav.innerHTML=S.navItems.map(t=>{
@@ -811,14 +829,17 @@ function buildNav(){
   }).join('');
   nav.addEventListener('click',e=>{
     const b=e.target.closest('.item'); if(!b) return;
-    S.tab=b.dataset.t;
-    nav.querySelectorAll('.item').forEach(x=>x.classList.toggle('active',x===b));
-    $('secTitle').textContent=SEC_TITLES[S.tab]||'All calls';
-    document.querySelector('.bar-tools').style.display = S.tab==='reviews' ? 'none' : '';
-    syncTools();
-    closeSide();
-    if(S.tab==='reviews') renderReviews(); else render();
+    gotoTab(b.dataset.t);
   });
+}
+function gotoTab(id){
+  S.tab=id;
+  $('nav').querySelectorAll('.item').forEach(x=>x.classList.toggle('active',x.dataset.t===id));
+  $('secTitle').textContent=SEC_TITLES[id]||'All calls';
+  document.querySelector('.bar-tools').style.display=(id==='reviews'||id==='home')?'none':'';
+  syncTools();
+  closeSide();
+  if(id==='reviews') renderReviews(); else render();
 }
 
 /* collapse + mobile open */
@@ -936,6 +957,26 @@ function heroOrd(c){
   return when ? `${kind}  ·  ${when}` : `${kind} order`;
 }
 
+/* ---------------- home hub ---------------- */
+function renderHome(counts){
+  const feats=(S.client&&S.client.features)||{};
+  const tile=(id,label,n,busy,idle)=>`<button class="htile" data-go="${id}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${NAV_ICONS[id]}</svg>
+    <span class="h-n">${n}</span><span class="h-l">${label}</span><span class="h-s">${n?busy:idle}</span>
+    <span class="h-go">Open \u2192</span>
+  </button>`;
+  let tiles='';
+  if(feats.orders)       tiles+=tile('order','Orders',counts.order||0,'waiting to be entered','nothing waiting');
+  if(feats.reservations) tiles+=tile('reservation','Reservations',counts.reservation||0,'new to review','all caught up');
+  tiles+=tile('all','All calls',counts.all||0,'unread','all read');
+  if(feats.reviews)      tiles+=tile('reviews','Reviews',counts.reviews||0,'awaiting a reply','all handled');
+  const today=new Date().toLocaleDateString('en-US',{timeZone:S.tz,weekday:'long',month:'long',day:'numeric'});
+  mainEl.innerHTML=`<div class="h-head"><div class="h-hi">${esc(S.client?.name||'Your business')}</div>
+    <div class="h-sub">${esc(today)}</div></div>
+    <div class="home-grid">${tiles}</div>`;
+  mainEl.querySelectorAll('[data-go]').forEach(el=>el.addEventListener('click',()=>gotoTab(el.dataset.go)));
+}
+
 /* ---------------- orders workspace (board) ---------------- */
 // Status model (no schema changes):
 //   new      = no handled_at, no archived_at
@@ -987,7 +1028,11 @@ function orderNumbers(){
   }
   return m;
 }
-function ticketNo(c){ if(!S.onums) S.onums=orderNumbers(); return S.onums.get(c.id)||null; }
+function ticketNo(c){
+  if(Number.isFinite(c.ticket_no)) return c.ticket_no;          // stamped by the DB at insert \u2014 stable everywhere
+  if(!S.onums) S.onums=orderNumbers();                          // legacy rows from before the trigger
+  return S.onums.get(c.id)||null;
+}
 
 const nowISO=()=>new Date().toISOString();
 // "Entered in POS" archives directly; handled_at doubles as the was-archived marker.
@@ -1192,6 +1237,7 @@ function render(flashId){
   });
   document.title=(counts.all?`(${counts.all}) `:'')+`Your Calls — ${S.client?.name||'Jolly Phone'}`;
 
+  if(S.tab==='home'){ renderHome(counts); return; }       // hub owns <main>
   if(S.tab==='reviews') return;   // reviews view owns <main>; badges still updated above
   if(S.tab==='order'){ renderOrders(flashId); return; }   // orders workspace owns <main>
 
